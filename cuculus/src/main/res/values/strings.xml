@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cuculus</string>
+    <string name="settings_title">Cuculus settings</string>
+    <string name="heading">Cuculus · MkXI</string>
+    <string name="redirecting">Opening the selected application…</string>
+    <string name="not_configured">Select an application to make it your Home.</string>
+    <string name="target_missing">The selected application is missing or cannot be launched. Select another application.</string>
+    <string name="launch_failed">The selected application could not be opened. Retry or choose another application.</string>
+    <string name="loop_blocked">Too many launches in a short time. Automatic launch is paused. Retry or choose another application.</string>
+    <string name="configure">Configure Cuculus</string>
+    <string name="retry">Retry launch</string>
+    <string name="home_settings">Choose Android Home app</string>
+    <string name="no_target">Selected application: none</string>
+    <string name="current_target">Selected application: %1$s</string>
+    <string name="picker_hint">Choose an installed application, then set Cuculus as Android’s Home app. Return with the Home button.</string>
+    <string name="no_apps">No launchable applications found.</string>
+    <string name="home_settings_failed">Open Android Settings manually and choose your default Home application.</string>
+    <string name="saved">Application selected.</string>
+    <string name="save_failed">Could not save the selection. Try again.</string>
+    <string name="settings_error">Unable to open settings.</string>
+</resources>
