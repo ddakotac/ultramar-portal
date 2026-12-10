@@ -1,0 +1,69 @@
+schema: 2
+id: outremer.onn-100071483
+version: "1.0.0"
+display_name: ONN 100071483
+soc_class: MediaTek MT8168
+
+metadata:
+  author: Outremer
+  license: Apache-2.0
+  maturity: experimental
+  tested_firmware: []
+  limitations:
+    - Requires working privileged access.
+    - Screen control uses Android sleep and wake keyevents.
+    - Touch-to-wake capability has not been verified.
+
+requires:
+  min_core_version: "0.9.3"
+  drivers:
+    - access.android-su
+    - screen.keyevent
+
+match:
+  priority: 500
+  fallback: false
+  any:
+    - priority: 950
+      all:
+        - field: model
+          op: equals
+          values:
+            - "100071483"
+        - field: device
+          op: equals
+          values:
+            - "100071483"
+
+platform:
+  su_form: android
+  app_can_su: true
+  has_recents: true
+
+hardware:
+  led:
+    mechanism: none
+    transfer: identity
+  screen_off: keyevent
+  has_button_backlight: false
+
+sensors:
+  cht8305: false
+  room_temp_offset_c: 0.0
+
+identity:
+  manufacturer: JOYAR
+  model: "100071483"
+  model_label_strategy: display-name
+
+input:
+  evdev_buttons: []
+
+cpu: {}
+display: {}
+
+provisioning:
+  software: {}
+  display: {}
+  packages: []
+  recipes: []
