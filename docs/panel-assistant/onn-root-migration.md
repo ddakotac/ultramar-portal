@@ -2,7 +2,7 @@
 
 ## Status (2026-12-11)
 
-Veil and Cubicula successfully booted their own restored and official Magisk 31.0-patched boot images. Network ADB survived reboot. Cubicula explicitly returned root through `su -c id` and removed the obsolete Kitsune manager APK. Veil reported root working; removal of its old manager not independently confirmed. Atrium is the last regular ONN; its migration is not yet confirmed. PASS registration, privileged helper, hardware profile and screen controls are separate acceptance steps.
+COMPLETE: on 2026-12-11 Dak confirmed Veil, Cubicula and Atrium all running Panel Assistant with Magisk root. Veil and Cubicula independently demonstrated successful boot of official Magisk 31.0 and persistent network ADB; Cubicula explicitly returned root through `su -c id` and removed its obsolete Kitsune manager APK. Atrium preparation verified all three partition backups, identical kernel/DTB/ramdisk to Veil, and preservation of nat_y=600. Atrium final success is user-reported, not independently logged here. Removal of the old manager APK on Veil and Atrium, individual profile activation, privileged helper process checks, and screen sleep/wake tests are not separately confirmed. All three use the shared 100135924 profile candidate; Ella remains a separate model. The root migration is complete; remaining per-device functional tests are separate.
 
 Scope: ONN 100135924, device mid7021_mq, MT6765, custom ARM64 conversion kernel, LineageOS 22.2 GSI, unlocked bootloader, A/B partitions, Kitsune 26.4. Not Ella (100071483). Kitsune's broken manager stub caused hanging su requests and Panel Assistant initialization stalls. Native rooted ADB was usable independently. Do not use Kitsune's internal uninstaller or flash an image from another tablet.
 
