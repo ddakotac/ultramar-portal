@@ -1,0 +1,70 @@
+schema: 2
+id: outremer.onn-100135924
+version: "1.0.0"
+display_name: ONN 100135924 ARM64
+soc_class: MediaTek MT6765
+
+metadata:
+  author: Outremer
+  license: Apache-2.0
+  maturity: experimental
+  tested_firmware: []
+  limitations:
+    - Intended for the ARM64 conversion with LineageOS GSI.
+    - Requires functioning application root.
+    - Screen sleep and local wake require validation.
+
+requires:
+  min_core_version: "1.0.7"
+  drivers:
+    - access.android-su
+    - screen.keyevent
+
+match:
+  priority: 500
+  fallback: false
+  any:
+    - priority: 950
+      all:
+        - field: model
+          op: equals
+          values:
+            - "100135924"
+        - field: device
+          op: equals
+          values:
+            - "mid7021_mq"
+
+platform:
+  su_form: android
+  app_can_su: true
+  has_recents: true
+
+hardware:
+  led:
+    mechanism: none
+    transfer: identity
+  screen_off: keyevent
+  has_button_backlight: false
+
+sensors:
+  cht8305: false
+  room_temp_offset_c: 0.0
+
+identity:
+  manufacturer: ONN
+  model: "100135924"
+  model_label_strategy: display-name
+
+input:
+  evdev_buttons: []
+
+cpu: {}
+
+display: {}
+
+provisioning:
+  software: {}
+  display: {}
+  packages: []
+  recipes: []
