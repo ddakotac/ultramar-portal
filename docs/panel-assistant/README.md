@@ -23,6 +23,10 @@ Recorded 2026-12-06. External Android dashboard client under evaluation, not an 
 
 These are internal evaluation items, not submitted upstream issues. Confirm installed app/integration versions and reproduce before filing. Prefer upstream fixes over a fork.
 
+## Future centralized ADB management
+
+The current Cassia-based ADB commissioning procedure is a historical workstation workflow. The intended fleet architecture now places the ADB gateway on OHS as a standalone host-level service. Ultramar Terminal will be its primary operator client. This is not implemented yet; the initial gateway will not depend on Home Assistant, and Portal remains an Android runtime application rather than an ADB host. See [the Android gateway plan](../android-fleet/ADB-GATEWAY-PLAN.md).
+
 ## Entity filter learning
 
 Documentation describes static configuration scanning plus runtime dependency evidence. Use Entities > Scan dashboard now, visit relevant tabs/pop-ups/conditional paths, inspect candidates and safety checks, pin indirect dependencies, and Apply policy set. Avoid clearing learned data without cause. A stable set should need fewer changes over time, but automatic reload frequency and actual trigger remain unverified; dynamic templates may continue introducing dependencies. Current docs describe retaining a known-good filter while rebuilding candidates. If cards become stale, review/pin dependencies; unfiltered reload is fallback (may be slow on weak hardware).

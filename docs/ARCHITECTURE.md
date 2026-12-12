@@ -92,3 +92,4 @@ entities instead of forcing global recomposition.
 - [Home pills](PILLS_HOME_TECHNICAL_SPEC.md)
 - [Photo sources](photo-sources.md)
 - [Bounded session protocol](session-protocol.md)
+- [Planned Android device gateway](android-fleet/ADB-GATEWAY-PLAN.md)
