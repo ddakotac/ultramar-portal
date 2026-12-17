@@ -29,6 +29,8 @@ if a[:2]==["dumpsys","package"]:
  sys.exit(0)
 if a[0]=="pm" and a[1] in ("disable-user","enable","default-state"):
  p=a[-1]
+ if a[1]=="disable-user" and s.get("protected")==p:
+  print("Security exception: Cannot disable a protected package: "+p,file=sys.stderr); sys.exit(1)
  if a[1]=="disable-user" and s.get("refuse")==p: print("SecurityException", file=sys.stderr); sys.exit(1)
  s["packages"][p]={"disable-user":3,"enable":1,"default-state":0}[a[1]]
  f.write_text(json.dumps(s)); print("Package "+p+" new state"); sys.exit(0)
@@ -63,9 +65,9 @@ class TestDebloat(unittest.TestCase):
     def test_apply_and_exact_rollback(self):
         r=self.run_script("apply","extras"); self.assertEqual(r.returncode,0,r.stderr)
         changed=self.read()["packages"]
-        for p in ("com.amazon.kindle.kso","com.amazon.recess","com.amazon.comms.kids"):
+        for p in ("com.amazon.recess","com.amazon.comms.kids"):
             self.assertEqual(changed[p],3)
-        for p in ("com.amazon.webview.chromium","com.amazon.firelauncher","com.amazon.client.metrics"):
+        for p in ("com.amazon.kindle.kso","com.amazon.webview.chromium","com.amazon.firelauncher","com.amazon.client.metrics"):
             self.assertEqual(changed[p],0)
         b=self.journals()[0]
         self.assertNotIn("cloud9.kids",(b/"rollback.tsv").read_text())
@@ -77,11 +79,24 @@ class TestDebloat(unittest.TestCase):
         self.assertNotEqual(r.returncode,0)
         self.assertFalse(self.journals())
     def test_refusal_preserves_recovery(self):
-        self.state.write_text(json.dumps(dict(self.original,refuse="com.amazon.recess")))
+        self.state.write_text(json.dumps(dict(self.original,refuse="com.amazon.comms.kids")))
         r=self.run_script("apply","extras")
         self.assertNotEqual(r.returncode,0)
-        self.assertEqual(self.read()["packages"]["com.amazon.kindle.kso"],3)
+        self.assertEqual(self.read()["packages"]["com.amazon.recess"],3)
         self.assertEqual(self.read()["packages"]["com.amazon.comms.kids"],0)
         r=self.run_script("rollback",self.journals()[0]); self.assertEqual(r.returncode,0,r.stderr)
+        self.assertEqual(self.read()["packages"],self.original["packages"])
+    def test_protected_refusal_continues_without_rollback_entry(self):
+        self.state.write_text(json.dumps(dict(self.original,protected="com.amazon.recess")))
+        r=self.run_script("apply","extras"); self.assertEqual(r.returncode,0,r.stderr)
+        changed=self.read()["packages"]
+        self.assertEqual(changed["com.amazon.kindle.kso"],0)
+        self.assertEqual(changed["com.amazon.recess"],1)
+        self.assertEqual(changed["com.amazon.comms.kids"],3)
+        b=self.journals()[0]
+        self.assertNotIn("com.amazon.recess",(b/"rollback.tsv").read_text())
+        self.assertIn("com.amazon.recess\tverified-unchanged",(b/"protected.tsv").read_text())
+        self.assertIn("com.amazon.kindle.kso\tknown-protected",(b/"protected.tsv").read_text())
+        r=self.run_script("rollback",b); self.assertEqual(r.returncode,0,r.stderr)
         self.assertEqual(self.read()["packages"],self.original["packages"])
 if __name__=="__main__": unittest.main()

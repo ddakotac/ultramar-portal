@@ -43,6 +43,13 @@ is_allowed() {
         *) return 1 ;;
     esac
 }
+known_protected() {
+    [[ "$build" == PS7329.3851N ]] || return 1
+    case "$1" in
+        com.amazon.whisperlink.core.android|com.amazon.kindle.kso|com.amazon.client.metrics) return 0 ;;
+        *) return 1 ;;
+    esac
+}
 enabled_list() { a shell pm list packages -e --user 0 | tr -d '\r'; }
 disabled_list() { a shell pm list packages -d --user 0 | tr -d '\r'; }
 user_enabled_state() {
@@ -78,7 +85,9 @@ case "$mode" in
             metrics) echo "EXPERIMENTAL: may affect Fire OS Settings or produce binding errors. Check Settings after applying." ;;
         esac
         while IFS= read -r p; do
-            if grep -Fxq "package:$p" <<<"$enabled"; then
+            if known_protected "$p"; then
+                printf 'Skip (confirmed OEM-protected on this build): %s\n' "$p"
+            elif grep -Fxq "package:$p" <<<"$enabled"; then
                 printf 'Candidate: %s (enabled state=%s)\n' "$p" "$(user_enabled_state "$p")"
             else
                 printf 'Skip (not enabled): %s\n' "$p"
@@ -96,25 +105,47 @@ case "$mode" in
         printf '%s\n' "$build" > "$b/build"
         printf '%s\n' "$arg" > "$b/group"
         : > "$b/rollback.tsv"
+        : > "$b/protected.tsv"
+        changed=0
+        blocked=0
         printf 'Recovery journal: %s\n' "$b"
         printf 'Rollback: bash %q rollback %q %q\n' "$0" "$d" "$b"
         snapshot "$b/before"
         while IFS= read -r p; do
             is_allowed "$p" || die "Internal allowlist check: $p"
+            if known_protected "$p"; then
+                printf '%s\tknown-protected\n' "$p" >> "$b/protected.tsv"
+                blocked=$((blocked+1))
+                continue
+            fi
             enabled=$(enabled_list)
             grep -Fxq "package:$p" <<<"$enabled" || continue
             original=$(user_enabled_state "$p")
             [[ "$original" == 0 || "$original" == 1 ]] || die "Unable to establish enabled state of $p"
             # Journal prior to mutation so interruption after the write remains recoverable.
             printf '%s\t%s\n' "$p" "$original" >> "$b/rollback.tsv"
-            if ! a shell pm disable-user --user 0 "$p" | tee -a "$b/actions.log"; then
-                echo "Package manager refused or connection failed; stopping. Journal retained." >&2
-                exit 1
+            ok=0
+            if a shell pm disable-user --user 0 "$p" 2>&1 | tee -a "$b/actions.log" "$b/disable-$p.log"; then
+                ok=1
             fi
+            if grep -Fq "Cannot disable a protected package: $p" "$b/disable-$p.log" &&
+               [[ "$(user_enabled_state "$p")" == "$original" ]]; then
+                # The refusal is explicit and no setting changed. Preserve the
+                # evidence, then remove only this unchanged attempt from rollback.
+                printf '%s\tverified-unchanged\n' "$p" >> "$b/protected.tsv"
+                sed '$d' "$b/rollback.tsv" > "$b/rollback.tsv.tmp"
+                mv "$b/rollback.tsv.tmp" "$b/rollback.tsv"
+                blocked=$((blocked+1))
+                printf 'OEM-protected (unchanged): %s; continuing\n' "$p"
+                continue
+            fi
+            [[ "$ok" == 1 ]] || die "Unexpected refusal or connection failure; stopping. Journal retained."
             disabled=$(disabled_list)
             grep -Fxq "package:$p" <<<"$disabled" || die "$p did not become disabled; stop, inspect and roll back if necessary"
             printf 'Disabled: %s\n' "$p"
+            changed=$((changed+1))
         done <<<"$packages"
+        printf 'Disabled: %s; protected/skipped: %s\n' "$changed" "$blocked"
         echo "Capturing post-change snapshot after 15 seconds..."
         sleep 15
         snapshot "$b/after"

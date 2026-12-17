@@ -23,13 +23,13 @@ amount of RAM.
 
 | Package | Observed PSS (KiB) | Decision |
 |---|---:|---|
-| com.amazon.whisperlink.core.android | 10296 | First isolated experiment; may affect Amazon discovery/casting |
-| com.amazon.client.metrics | 11218 | Separate optional experiment; verify Settings and logs; preserve metrics API |
+| com.amazon.whisperlink.core.android | 10296 | OEM-protected; ADB disable refused on target build |
+| com.amazon.client.metrics | 11218 | OEM-protected; ADB disable refused on target build |
 | amazon.speech.sim | 22263 | Inspect bindings first; other Fire devices have reported system-UI dependencies; Mustang behavior unverified |
 | com.amazon.tcomm | 7606 | Retain until dependency analysis |
 | com.amazon.imp | 6077 | Retain; sign-in/account dependencies possible |
 | com.amazon.platform | 5970 | Retain |
-| com.amazon.kindle.kso | Not observed | Optional Special Offers cleanup |
+| com.amazon.kindle.kso | Not observed | OEM-protected; ADB disable refused on target build |
 | com.amazon.recess | Not observed | Optional promotional component cleanup |
 | com.amazon.cloud9.kids | Not observed | Optional Kids cleanup |
 | com.amazon.comms.kids | Not observed | Optional Kids cleanup |
@@ -41,6 +41,25 @@ Offers. They are not expected to recover significant steady-state RAM based
 on this snapshot. Preserve all third-party applications; do not remove
 existing kiosk infrastructure.
 
+## Initial device trial (2026-12-16)
+
+The owner ran the initial utility on USB-connected Mustang using the reviewed
+firmware. All three attempts were rejected by the Android package manager
+with `SecurityException: Cannot disable a protected package`. The refused
+packages were Whisperlink, Kindle Special Offers and client metrics.
+Every group stopped at that first refusal (no successful disable reported);
+the three remaining extras were not reached. The shell retained each
+recovery journal, but an unchanged package needs no rollback.
+The operator can verify the original enabled=0 settings with dumpsys.
+
+MkII skips the three confirmed protected packages on the reviewed build.
+A newly encountered explicit protected-package refusal is recorded in
+`protected.tsv`, and only if the original enabled setting is verified
+unchanged, its rollback entry is removed and the next candidate tested.
+Any other failure stops the run with its pre-mutation journal preserved.
+No rootless workaround, package removal, OTA change or boot modification is
+attempted.
+
 ## Run on Emma using USB ADB
 
 From an authenticated repo checkout:
@@ -48,15 +67,16 @@ From an authenticated repo checkout:
 ```bash
 cd Ultramar-Portal/docs/panel-assistant/mustang
 D=$(adb -d get-serialno)
-bash mustang-debloat.sh plan "$D" whisperlink
-bash mustang-debloat.sh apply "$D" whisperlink
+bash mustang-debloat.sh plan "$D" extras
+bash mustang-debloat.sh apply "$D" extras
 ```
 
 Maintain USB attachment. Check PASS dashboard, switch between cards, use
-screen off/on, test Settings, and test Wi-Fi. If healthy, independently
-repeat for `extras` (assuming Amazon Kids is unused); only then optionally
-try `metrics` as its own reversible test. Never treat these groups as one
-bulk operation. Watch for dependency errors or increased reconnects.
+screen off/on, test Settings, and test Wi-Fi. The three remaining optional
+extras are the only untested disabled-state candidates from this inventory;
+apply only if Amazon Kids is unused. The whisperlink and metrics groups
+now report the confirmed blocked candidates without attempting changes.
+Watch for dependency errors or increased reconnects.
 Inspect the untested speech-service and other dependencies with:
 
 ```bash
@@ -87,17 +107,19 @@ bash mustang-debloat.sh rollback "$D" /path/to/printed/journal
 If using multiple groups, roll back the most recent run first. The tool
 checks physical tablet identity and requires the reviewed build for apply.
 It must confirm the package manager supports exact default-state rollback
-before proceeding. Fire OS may refuse privileged package changes; stop
-rather than circumvent the package policy. Recovery still requires a
+before proceeding. Fire OS may refuse privileged package changes; record verified protected
+refusals, stop on any other failure and do not circumvent the package policy. Recovery still requires a
 responsive, authorized ADB connection.
 
 ## Validation
 
-Shell syntax and four host-side fake-ADB unit tests passed:
+MkII shell syntax and five host-side fake-ADB unit tests passed:
 read-only plan; exact rollback preserving prior disabled packages; rejection
-of a different firmware; refusal after partial mutation with recovery journal.
-Script has not been run against the real tablet yet. No debloat result or RAM
-improvement claimed until operator validation.
+of a different firmware; unexpected refusal after partial mutation with
+recovery journal; explicit protected refusal with verified unchanged state
+and continued execution. MkI ran on the real tablet and encountered three
+protected-package refusals; MkII has not yet been run on it. No successful
+debloat result or RAM improvement claimed until operator validation.
 
 ```bash
 bash -n mustang-debloat.sh

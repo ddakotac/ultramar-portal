@@ -57,7 +57,7 @@ Next pass: Dak requested disabling Amazon consumer-app bloat. Inventory actual e
 
 ### Mustang staged rootless debloat
 
-See [Mustang device-specific package policy, recovery script, tests and raw PSS inventory](mustang/README.md). Pre-debloat inventory confirms 27 already-disabled packages and a combined ~342 MiB PSS across PASS and its primary WebView renderer. The script is host-side mock-tested; real-device changes, RAM improvement and reboot behavior remain unverified. Exact rollback restores prior per-user enabled settings, not arbitrary defaults.
+See [Mustang device-specific package policy, recovery script, tests and raw PSS inventory](mustang/README.md). Pre-debloat inventory confirms 27 already-disabled packages and a combined ~342 MiB PSS across PASS and its primary WebView renderer. The first device trial confirmed OEM package protection for Whisperlink, Kindle Special Offers and client metrics. MkII skips these three and handles further verified protected refusals without aborting the remaining optional candidates. MkII is host-side mock-tested; no successful real-device debloat, RAM improvement or reboot behavior has yet been verified. Exact rollback restores prior per-user enabled settings, not arbitrary defaults.
 
 ## References
 
