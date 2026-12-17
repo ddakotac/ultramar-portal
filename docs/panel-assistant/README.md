@@ -55,6 +55,10 @@ Firmware `PS7329.3851N` / incremental `0029294005124` (Fire OS 7.3.2.9), securit
 
 Next pass: Dak requested disabling Amazon consumer-app bloat. Inventory actual enabled packages and PSS by process before selecting optional apps, log changes with rollback via `pm enable --user 0`, retain Amazon WebView, existing launcher (until independent HOME recovery verified), OS frameworks and OTA/security components. Avoid broad Amazon namespace removal or borrowing Fire TV debloat lists without model-specific evidence.
 
+### Mustang staged rootless debloat
+
+See [Mustang device-specific package policy, recovery script, tests and raw PSS inventory](mustang/README.md). Pre-debloat inventory confirms 27 already-disabled packages and a combined ~342 MiB PSS across PASS and its primary WebView renderer. The script is host-side mock-tested; real-device changes, RAM improvement and reboot behavior remain unverified. Exact rollback restores prior per-user enabled settings, not arbitrary defaults.
+
 ## References
 
 - https://panel-assistant.io/manage/built-in-renderer/
