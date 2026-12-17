@@ -1,0 +1,76 @@
+schema: 2
+id: outremer.samsung-galaxy-a10e-sm-a102u
+version: "1.0.0"
+display_name: Samsung Galaxy A10e
+soc_class: Samsung Exynos 7884B
+
+metadata:
+  author: Outremer
+  license: Apache-2.0
+  maturity: experimental
+  tested_firmware: []
+  limitations:
+    - Stock Android 9 build PPR1.180610.011.A102USQSDAVD1; 32-bit userspace and no app-accessible root.
+    - Android timeout and device-admin screen-off recovery require validation through PASS.
+    - Backlight sysfs node exists, but privileged writes have not been established.
+    - Android proximity is advertised; live values and wake-on-wave need validation.
+    - Keep the active Chrome WebView and existing density override.
+
+requires:
+  min_core_version: "1.0.7"
+  drivers:
+    - screen.screen-timeout
+    - sensor.android
+
+match:
+  priority: 500
+  fallback: false
+  any:
+    - priority: 950
+      all:
+        - field: model
+          op: equals
+          values: [sm-a102u]
+        - field: device
+          op: equals
+          values: [a10e]
+        - field: build_display
+          op: equals
+          values: [ppr1.180610.011.a102usqsdavd1]
+
+platform:
+  su_form: none
+  app_can_su: false
+  has_recents: true
+
+hardware:
+  led:
+    mechanism: none
+    transfer: identity
+  screen_off: screen-timeout
+  has_button_backlight: false
+  camera: true
+  microphone: true
+
+sensors:
+  proximity_technology: Android proximity sensor
+  cht8305: false
+  room_temp_offset_c: 0.0
+
+identity:
+  manufacturer: Samsung
+  model: SM-A102U
+  model_label_strategy: display-name
+
+input:
+  evdev_buttons: []
+
+cpu: {}
+display:
+  physical_ppi: 294
+
+provisioning:
+  software: {}
+  display: {}
+  packages: []
+  recipes: []
