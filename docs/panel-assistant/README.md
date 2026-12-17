@@ -49,6 +49,12 @@ Dak reports PASS working on the $20 Fire tablet after USB ADB commissioning, wit
 
 Next: measure steady-state and interactive PASS resource use, test screen off/wake with USB recovery available, inspect current default Home and device-admin state, capture Fire OS build/bootloader/root facts and provider list. Do not replace the working Amazon WebView or flash a generic image: provider eligibility is firmware-specific and a Mustang custom ROM requires a verified compatible unlock path. Evaluate reversible rootless kiosk commissioning first; full root, custom ROM and persistent network ADB remain separate unverified milestones. Record new evidence as tested. 
 
+### Mustang post-install diagnostics (2026-12-16)
+
+Firmware `PS7329.3851N` / incremental `0029294005124` (Fire OS 7.3.2.9), security patch `2023-08-01`, `user`, `ro.debuggable=0`, `ro.boot.flash.locked=1`, verified boot `green`, vbmeta state empty. Shell UID 2000, no `su`. `/sys/class/backlight` absent. Default HOME resolves to `com.amazon.firelauncher/.Launcher`; PASS device administrator `io.panelassistant.android/.platform.PanelDeviceAdminReceiver` appears in device-policy dump. PASS main-process snapshot: TOTAL PSS 180296 KiB, swap PSS 17138 KiB, graphics PSS 43626 KiB, Java heap PSS 19196 KiB, native heap PSS 23396 KiB, code PSS 35624 KiB. System post-install MemTotal 1000076 KiB; MemFree 78976 KiB; MemAvailable 208720 KiB; Buffers 1628 KiB; Cached 196460 KiB. This is one uncontrolled snapshot, not the complete WebView process footprint. ADB `input keyevent 223` yields `mWakefulness=Asleep`, `Display Power: state=OFF` after five seconds; `input keyevent 224` executes via Wi-Fi, user reports waking worked. Touch wake, native PASS screen route, deep sleep recovery and cold boot still unverified. No root, firmware, packages or launcher changed in this test.
+
+Next pass: Dak requested disabling Amazon consumer-app bloat. Inventory actual enabled packages and PSS by process before selecting optional apps, log changes with rollback via `pm enable --user 0`, retain Amazon WebView, existing launcher (until independent HOME recovery verified), OS frameworks and OTA/security components. Avoid broad Amazon namespace removal or borrowing Fire TV debloat lists without model-specific evidence.
+
 ## References
 
 - https://panel-assistant.io/manage/built-in-renderer/
