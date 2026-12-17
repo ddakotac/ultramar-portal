@@ -43,6 +43,12 @@ Unecto production build: ro.debuggable=0, ro.build.type=user, no accessible su. 
 - Test Wi-Fi/HA restart recovery and long-running memory/CPU behavior. Compare stock HA, Panel Assistant unfiltered (only if practicable) and filtered on same device; no quantified performance claim yet.
 - Verify launcher selection, app updates and reboot behavior; do not remove existing kiosk controls until proven.
 
+## Amazon Fire 7 (2019, Mustang) trial — 2026-12-16
+
+Dak reports PASS working on the $20 Fire tablet after USB ADB commissioning, without a firmware modification during this trial. Observed via ADB on Emma: `KFMUWI`, `mustang`, Android 9/API 28, `armeabi-v7a,armeabi`, stock active and preferred WebView `com.amazon.webview.chromium` version `114.amazon-webview-v114-5735-tablet.5735.220.49`, version code 60657432. Only Amazon WebView listed as valid. Pre-install `MemTotal: 1000076 kB`, `MemFree: 66876 kB`, `MemAvailable: 299120 kB`, `Buffers: 4740 kB`, `Cached: 291696 kB`. Wi-Fi `10.0.0.131/23`; `adb -d tcpip 5555` and network connection authenticated successfully. PASS installation/use reported working; exact installed release, profile, control capabilities, post-install resource use and cold reboot behavior not yet verified. Root has not been established for this tablet.
+
+Next: measure steady-state and interactive PASS resource use, test screen off/wake with USB recovery available, inspect current default Home and device-admin state, capture Fire OS build/bootloader/root facts and provider list. Do not replace the working Amazon WebView or flash a generic image: provider eligibility is firmware-specific and a Mustang custom ROM requires a verified compatible unlock path. Evaluate reversible rootless kiosk commissioning first; full root, custom ROM and persistent network ADB remain separate unverified milestones. Record new evidence as tested. 
+
 ## References
 
 - https://panel-assistant.io/manage/built-in-renderer/
