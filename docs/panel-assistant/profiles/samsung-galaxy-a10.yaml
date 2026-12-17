@@ -1,0 +1,68 @@
+schema: 2
+id: outremer.samsung-galaxy-a10
+version: "0.1.0"
+display_name: Samsung Galaxy A10
+soc_class: Samsung Exynos 7884
+
+metadata:
+  author: Outremer
+  license: Apache-2.0
+  maturity: draft
+  tested_firmware: []
+  limitations:
+    - Preliminary stock, rootless profile for the SM-A105 family only.
+    - Exact model, firmware and app-accessible root have not been confirmed on the owner's phone.
+    - Android timeout and device-admin screen-off recovery require validation through PASS.
+    - Let Android enumerate camera, microphone and sensors; no sensor calibration or local wake route assumed.
+    - Existing WebView, launcher and installed packages are unchanged.
+
+requires:
+  min_core_version: "1.0.7"
+  drivers:
+    - screen.screen-timeout
+
+match:
+  priority: 500
+  fallback: false
+  any:
+    - priority: 950
+      all:
+        - field: model
+          op: starts_with
+          values: [sm-a105]
+        - field: device
+          op: starts_with
+          values: [a10]
+
+platform:
+  su_form: none
+  app_can_su: false
+  has_recents: true
+
+hardware:
+  led:
+    mechanism: none
+    transfer: identity
+  screen_off: screen-timeout
+  has_button_backlight: false
+
+sensors:
+  cht8305: false
+  room_temp_offset_c: 0.0
+
+identity:
+  manufacturer: Samsung
+  model: Galaxy A10
+  model_label_strategy: display-name
+
+input:
+  evdev_buttons: []
+
+cpu: {}
+display: {}
+
+provisioning:
+  software: {}
+  display: {}
+  packages: []
+  recipes: []

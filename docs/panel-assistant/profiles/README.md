@@ -15,6 +15,14 @@ done
 
 Export the existing profile; preserve unrelated settings where practical. Custom profiles require a unique ID, non-fallback matching and compatible driver declarations. Validate, import and activate; retain Generic or previous profile as rollback. Test actual behavior, not merely the reported state. Check remote wake, local wake, reboot persistence, connectivity after sleep, lock-screen behavior and any other capabilities changed. Do not enable undocumented hardware controls speculatively.
 
+## Amazon Fire 7 (2019) / Mustang
+
+Profile: [amazon-fire7-mustang.yaml](amazon-fire7-mustang.yaml), 1.0.0, experimental. Exact KFMUWI / mustang / PS7329.3851N matching (lowercase normalized facts). Amazon identifies this model as MT8163V/B, 32-bit ABI, 1 GB RAM: https://www.developer.amazon.com/docs/fire-tablets/ft-device-specifications-fire-models.html?v=firehd7_2019 . The owner's stock Fire OS 7.3.2.9 has Android 9, no su, and only Amazon WebView 114 eligible. PASS works, device admin receiver appears in the device-policy dump, ADB 223/224 sleep/wake worked, but the app does not inherit ADB shell privileges. Use rootless screen-timeout with the runtime's device-admin fallback if available, not privileged keyevent. Test actual PASS off, wake, lock-screen/recovery after sleep and local wake; no profile activation or sleep-route result claimed yet. Device-admin lock may require the device PIN afterward. No provisioning changes to packages, WebView, launcher or display settings. See [Mustang dossier](../mustang/README.md) for refused protected packages and baseline PSS.
+
+## Samsung Galaxy A10
+
+Profile: [samsung-galaxy-a10.yaml](samsung-galaxy-a10.yaml), 0.1.0, draft. Assumes the actual Galaxy A10 SM-A105 variant (not A10e SM-A102 or A10s SM-A107) and stock unrooted firmware. Matches SM-A105 model prefix plus a10 device prefix pending owner-supplied exact identity. Exynos 7884 hardware family reference: https://www.ifixit.com/Device/Samsung_Galaxy_A10 . Do not activate if the observed identity differs; revise from device facts. Ordinary Android enumeration handles sensors, microphone and camera. Collect build, root availability, WebView, device admin, Android sensor observations and screen controls. Test actual screen off, remote wake, local wake, lock-screen behavior and recovery. No provisioning changes. Both rootless profiles use the screen-timeout driver ID previously reported by the G7 validator; target runtime must still validate. If that driver is unavailable, check the installed Profile page driver catalogue; safe fallback is paired screen.brightness-zero declaration and brightness-zero route, not an invented driver. Format: https://panel-assistant.io/reference/profiles/format/ .
+
 ## ONN 100071483 / Ella
 
 Profile: [onn-100071483.yaml](onn-100071483.yaml), version 1.0.0.

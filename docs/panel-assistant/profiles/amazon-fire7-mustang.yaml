@@ -1,0 +1,71 @@
+schema: 2
+id: outremer.amazon-fire7-mustang
+version: "1.0.0"
+display_name: Amazon Fire 7 (2019)
+soc_class: MediaTek MT8163V/B
+
+metadata:
+  author: Outremer
+  license: Apache-2.0
+  maturity: experimental
+  tested_firmware: []
+  limitations:
+    - Stock Fire OS 7.3.2.9 PS7329.3851N; no app-accessible root.
+    - Android timeout and device-admin screen-off recovery require validation through PASS.
+    - ADB sleep and wake worked; this is not evidence of application keyevent privileges.
+    - Retain the stock Amazon WebView and existing launcher.
+    - No verified vendor LED, CPU control or local touch-to-wake route.
+
+requires:
+  min_core_version: "1.0.7"
+  drivers:
+    - screen.screen-timeout
+
+match:
+  priority: 500
+  fallback: false
+  any:
+    - priority: 950
+      all:
+        - field: model
+          op: equals
+          values: [kfmuwi]
+        - field: device
+          op: equals
+          values: [mustang]
+        - field: build_display
+          op: equals
+          values: [ps7329.3851n]
+
+platform:
+  su_form: none
+  app_can_su: false
+  has_recents: true
+
+hardware:
+  led:
+    mechanism: none
+    transfer: identity
+  screen_off: screen-timeout
+  has_button_backlight: false
+
+sensors:
+  cht8305: false
+  room_temp_offset_c: 0.0
+
+identity:
+  manufacturer: Amazon
+  model: Fire 7 (2019)
+  model_label_strategy: display-name
+
+input:
+  evdev_buttons: []
+
+cpu: {}
+display: {}
+
+provisioning:
+  software: {}
+  display: {}
+  packages: []
+  recipes: []
